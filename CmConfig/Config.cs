@@ -1,111 +1,89 @@
 using System;
 using System.IO;
-using System.Web;
 using System.Text;
 using System.Xml.Serialization;
-using System.Xml;
 using System.Windows.Forms;
+
 namespace Maticsoft.CmConfig
 {
-	//Ö÷³ÌÐòÅäÖÃ
-
-	#region ÅäÖÃ¶ÔÏóÄ£ÐÍÀà ModuleSettings
-
-	/// <summary>
-	/// ÅäÖÃµÄmodulÀà£¨×¢ÒâÏà¹ØÊôÐÔµÄÀàÐÍÓë[XmlElement]£©
-	/// use:ModuleSettings settings=ModuleConfig.GetSettings();
-	/// </summary>
-	public class ModuleSettings
-	{
-        private string _procprefix = "UP_";//´æ´¢¹ý³ÌÇ°×º
-        private string _projectname = "demo";//ÏîÄ¿Ãû³Æ
-		private string _namespace="Maticsoft";
-		private string _folder="Folder";
-		private string _appframe="f3";//¼òµ¥Èý²ã(s3)£¬¸´ÔÓÈý²ã(f3)£¬×Ô¶¨Òå(custom)
-		private string _daltype="";//Ö±½ÓÐ´sqlÓï¾ä(sql)£¬»¹ÊÇµ÷ÓÃ´æ´¢¹ý³Ì(Proc);
-        private string _blltype = "";//Ö±½ÓÐ´sqlÓï¾ä(sql)£¬»¹ÊÇµ÷ÓÃ´æ´¢¹ý³Ì(Proc);
+    public class ModuleSettings
+    {
+        private string _procprefix = "UP_";
+        private string _projectname = "demo";
+        private string _namespace = "Maticsoft";
+        private string _folder = "Folder";
+        private string _appframe = "f3";
+        private string _daltype = "";
+        private string _blltype = "";
         private string _webtype = "";
-		private string _editfont="ÐÂËÎÌå";
-		private float _editfontsize=9;
+        private string _editfont = "æ–°å®‹ä½“";
+        private float _editfontsize = 9;
         private string _dbHelperName = "DbHelperSQL";
-        private string modelPrefix = "";
-        private string modelSuffix = "";
-        private string bllPrefix="";
-        private string bllSuffix = "";
-        private string dalPrefix = "";
-        private string dalSuffix = "";
-        private string tabnameRule = "same";
+        private string _modelPrefix = "";
+        private string _modelSuffix = "";
+        private string _bllPrefix = "";
+        private string _bllSuffix = "";
+        private string _dalPrefix = "";
+        private string _dalSuffix = "";
+        private string _tabnameRule = "same";
         private string _webTemplatepath = "";
 
-
-
-        #region
-        /// <summary>
-        /// ´æ´¢¹ý³ÌÇ°×º 
-        /// </summary>
         [XmlElement]
         public string ProcPrefix
         {
             set { _procprefix = value; }
             get { return _procprefix; }
         }
-        /// <summary>
-        /// ÏîÄ¿Ãû³Æ 
-        /// </summary>
+
         [XmlElement]
         public string ProjectName
         {
             set { _projectname = value; }
             get { return _projectname; }
         }
-		/// <summary>
-		/// Ä¬ÈÏ¶¥¼¶ÃüÃû¿Õ¼äÃû
-		/// </summary>
-		[XmlElement]
-		public string Namepace
-		{
+
+        [XmlElement]
+        public string Namepace
+        {
             set { _namespace = value; }
             get { return _namespace; }
-		}
-		/// <summary>
-		/// Ä¬ÈÏÒµÎñÂß¼­ËùÔÚµÄÎÄ¼þ¼Ð
-		/// </summary>
-		[XmlElement]
-		public string Folder
-		{
-			set{ _folder=value; }
-			get{ return _folder; }
-		}
-		/// <summary>
-		/// ²ÉÓÃµÄ¼Ü¹¹
-		/// </summary>
-		[XmlElement]
-		public string AppFrame
-		{
-			set{ _appframe=value; }
-			get{ return _appframe; }
-		}
-		/// <summary>
-		/// Êý¾Ý²ãÀàÐÍ 
-		/// </summary>
-		[XmlElement]
-		public string DALType
-		{
-			set{ _daltype=value; }
-			get{ return _daltype; }
-		}
-        /// <summary>
-        /// ÒµÎñ²ãÀàÐÍ 
-        /// </summary>
+        }
+
+        [XmlIgnore]
+        public string Namespace
+        {
+            set { _namespace = value; }
+            get { return _namespace; }
+        }
+
+        [XmlElement]
+        public string Folder
+        {
+            set { _folder = value; }
+            get { return _folder; }
+        }
+
+        [XmlElement]
+        public string AppFrame
+        {
+            set { _appframe = value; }
+            get { return _appframe; }
+        }
+
+        [XmlElement]
+        public string DALType
+        {
+            set { _daltype = value; }
+            get { return _daltype; }
+        }
+
         [XmlElement]
         public string BLLType
         {
             set { _blltype = value; }
             get { return _blltype; }
         }
-        /// <summary>
-        /// ±íÊ¾²ãÀàÐÍ 
-        /// </summary>
+
         [XmlElement]
         public string WebType
         {
@@ -113,157 +91,151 @@ namespace Maticsoft.CmConfig
             get { return _webtype; }
         }
 
-		/// <summary>
-		/// µ±Ç°±à¼­Æ÷Ê¹ÓÃµÄ×ÖÌåÃû
-		/// </summary>
-		[XmlElement]
-		public string EditFont
-		{
-			set{ _editfont=value; }
-			get{ return _editfont; }
-		}
-		/// <summary>
-		/// µ±Ç°±à¼­Æ÷Ê¹ÓÃµÄ×ÖÌåµÄ´óÐ¡
-		/// </summary>
-		[XmlElement]
-		public float EditFontSize
-		{
-			set{ _editfontsize=value; }
-			get{ return _editfontsize; }
-		}
-        /// <summary>
-        /// Êý¾Ý·ÃÎÊÀàÃû 
-        /// </summary>
+        [XmlElement]
+        public string EditFont
+        {
+            set { _editfont = value; }
+            get { return _editfont; }
+        }
+
+        [XmlElement]
+        public float EditFontSize
+        {
+            set { _editfontsize = value; }
+            get { return _editfontsize; }
+        }
+
         [XmlElement]
         public string DbHelperName
         {
             set { _dbHelperName = value; }
             get { return _dbHelperName; }
         }
-        
 
-        /// <summary>
-        /// ModelÀàÃûÇ°×º 
-        /// </summary>
         [XmlElement]
         public string ModelPrefix
         {
-            set { modelPrefix = value; }
-            get { return modelPrefix; }
+            set { _modelPrefix = value; }
+            get { return _modelPrefix; }
         }
-        /// <summary>
-        /// ModelÀàÃûºó×º 
-        /// </summary>
+
         [XmlElement]
         public string ModelSuffix
         {
-            set { modelSuffix = value; }
-            get { return modelSuffix; }
+            set { _modelSuffix = value; }
+            get { return _modelSuffix; }
         }
-        /// <summary>
-        /// BLLÀàÃûÇ°×º 
-        /// </summary>
+
         [XmlElement]
         public string BLLPrefix
         {
-            set { bllPrefix = value; }
-            get { return bllPrefix; }
+            set { _bllPrefix = value; }
+            get { return _bllPrefix; }
         }
-        /// <summary>
-        /// BLLÀàÃûºó×º 
-        /// </summary>
+
         [XmlElement]
         public string BLLSuffix
         {
-            set { bllSuffix = value; }
-            get { return bllSuffix; }
+            set { _bllSuffix = value; }
+            get { return _bllSuffix; }
         }
 
-        /// <summary>
-        /// DALÀàÃûÇ°×º 
-        /// </summary>
         [XmlElement]
         public string DALPrefix
         {
-            set { dalPrefix = value; }
-            get { return dalPrefix; }
+            set { _dalPrefix = value; }
+            get { return _dalPrefix; }
         }
-        /// <summary>
-        /// DALÀàÃûºó×º 
-        /// </summary>
+
         [XmlElement]
         public string DALSuffix
         {
-            set { dalSuffix = value; }
-            get { return dalSuffix; }
+            set { _dalSuffix = value; }
+            get { return _dalSuffix; }
         }
-        /// <summary>
-        /// ±íÃû´óÐ¡Ð´¹æÔò: same(±£³ÖÔ­Ñù)  lower£¨È«²¿Ð¡Ð´£©  upper£¨È«²¿´óÐ´£©
-        /// </summary>
+
         [XmlElement]
         public string TabNameRule
         {
-            set { tabnameRule = value; }
-            get { return tabnameRule; }
+            set { _tabnameRule = value; }
+            get { return _tabnameRule; }
         }
 
-        /// <summary>
-        /// web Ò³ÃæÄ£°åµÄÂ·¾¶£¬Áô¿ÕÔòÄ¬ÈÏµ±Ç°Â·¾¶ÏÂµÄÄ¬ÈÏÄ£°å
-        /// </summary>
         [XmlElement]
         public string WebTemplatePath
         {
             set { _webTemplatepath = value; }
             get { return _webTemplatepath; }
         }
-        #endregion
-
-
     }
-	#endregion 
 
+    public class ModuleConfig
+    {
+        private static ModuleSettings _cachedSettings;
+        private static readonly object _lockObj = new object();
 
-	#region  ÅäÖÃµÄ²Ù×÷Àà ModuleConfig
+        public static ModuleSettings GetSettings()
+        {
+            if (_cachedSettings != null)
+            {
+                return _cachedSettings;
+            }
 
-	/// <summary>
-	/// ÅäÖÃµÄ²Ù×÷ÀàModuleConfig¡£
-	/// </summary>
-	public class ModuleConfig
-	{        		
-		public static ModuleSettings GetSettings()
-		{			
-			ModuleSettings data = null;
-			XmlSerializer serializer = new XmlSerializer(typeof(ModuleSettings));
-			try
-			{
-				string apppath=Application.StartupPath;
-				string fileName = apppath+"\\config.xml";
-				FileStream fs = new FileStream(fileName, FileMode.Open);					
-				data = (ModuleSettings)serializer.Deserialize(fs);
-				fs.Close();				
-			}
-			catch
-			{	
-				data = new ModuleSettings();
-			}			
-			return data;
-		}
-        
-		public static void SaveSettings(ModuleSettings data)
-		{
-			string apppath=Application.StartupPath;
-			string fileName = apppath+"\\config.xml";
-			XmlSerializer serializer = new XmlSerializer (typeof(ModuleSettings));
-        
-			// serialize the object
-			FileStream fs = new FileStream(fileName, FileMode.Create);
-			serializer.Serialize(fs, data);
-			fs.Close();
-		}
-	}
+            lock (_lockObj)
+            {
+                if (_cachedSettings != null)
+                {
+                    return _cachedSettings;
+                }
 
-	#endregion
+                ModuleSettings data = null;
+                XmlSerializer serializer = new XmlSerializer(typeof(ModuleSettings));
+                try
+                {
+                    string fileName = Path.Combine(Application.StartupPath, "config.xml");
+                    using (FileStream fs = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                    {
+                        data = (ModuleSettings)serializer.Deserialize(fs);
+                    }
+                }
+                catch (Exception)
+                {
+                    data = new ModuleSettings();
+                }
 
+                _cachedSettings = data;
+                return data;
+            }
+        }
 
+        public static void SaveSettings(ModuleSettings data)
+        {
+            if (data == null)
+            {
+                throw new ArgumentNullException("data");
+            }
+
+            lock (_lockObj)
+            {
+                string fileName = Path.Combine(Application.StartupPath, "config.xml");
+                XmlSerializer serializer = new XmlSerializer(typeof(ModuleSettings));
+
+                using (FileStream fs = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    serializer.Serialize(fs, data);
+                }
+
+                _cachedSettings = data;
+            }
+        }
+
+        public static void RefreshCache()
+        {
+            lock (_lockObj)
+            {
+                _cachedSettings = null;
+            }
+        }
+    }
 
 }

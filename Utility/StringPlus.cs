@@ -3,150 +3,143 @@ using System.Text;
 
 namespace Maticsoft.Utility
 {
-	/// <summary>
-	///string²Ù×÷Àà¡£
-	/// </summary>
     public class StringPlus
-	{
-		StringBuilder str;
-		public string Value
-		{			
-			get
+    {
+        private readonly StringBuilder _str;
+
+        public string Value
+        {
+            get { return _str.ToString(); }
+        }
+
+        public int Length
+        {
+            get { return _str.Length; }
+        }
+
+        public StringPlus()
+        {
+            _str = new StringBuilder();
+        }
+
+        public StringPlus(int capacity)
+        {
+            _str = new StringBuilder(capacity);
+        }
+
+        #region å¢žåŠ Tabç©ºæ ¼ç¼©è¿›æˆ–é—´éš”
+
+        public string Space(int spaceNum)
+        {
+            if (spaceNum <= 0)
             {
-                return str.ToString();
+                return string.Empty;
             }
-		}
-		public StringPlus()
-		{
-			str=new StringBuilder();
-		}
-
-		#region Ôö¼ÓTab¿Õ¸ñËõ½ø»ò¼ä¸ô
-		/// <summary>
-		/// Ôö¼ÓTab¿Õ¸ñËõ½ø»ò¼ä¸ô
-		/// </summary>
-		/// <param name="num">¼ä¸ôÊý</param>
-		/// <returns></returns>
-		public string Space(int SpaceNum)
-		{			
-			StringBuilder strspace=new StringBuilder();
-			for(int n=0;n<SpaceNum;n++)
-			{
-				strspace.Append("\t");
-			}
-			return strspace.ToString();
-		}
-		#endregion
-
-		#region Ôö¼ÓÎÄ±¾
-		/// <summary>
-		/// Ôö¼ÓÎÄ±¾
-		/// </summary>
-		/// <param name="num"></param>
-		/// <returns></returns>
-		public string Append(string Text)
-		{			
-			str.Append(Text);
-			return str.ToString();
-		}
-		#endregion
-	
-		#region ×·¼ÓÒ»ÐÐÎÄ±¾£¬´ø»Ø³µ»»ÐÐ¡£
-		/// <summary>
-		/// ×·¼Ó»Ø³µ»»ÐÐ¡£
-		/// </summary>		
-		public string AppendLine()
-		{			
-			str.Append("\r\n");
-			return str.ToString();
-		}
-        /// <summary>
-        /// ×·¼ÓÒ»ÐÐÎÄ±¾£¬´ø»Ø³µ»»ÐÐ¡£
-        /// </summary>
-        /// <param name="Text">ÎÄ±¾</param>
-        /// <returns></returns>
-        public string AppendLine(string Text)
-        {
-            str.Append(Text + "\r\n");
-            return str.ToString();
+            return new string('\t', spaceNum);
         }
-		#endregion
 
-		#region ×·¼ÓÒ»ÐÐÎÄ±¾£¬Ç°Ãæ¼Ó¿Õ¸ñËõ½ø£¬ºóÃæ´ø»Ø³µ»»ÐÐ¡£
+        #endregion
 
-        /// <summary>
-        /// ×·¼ÓÒ»ÐÐÎÄ±¾£¬Ç°Ãæ¼Ó¿Õ¸ñËõ½ø
-        /// </summary>
-        /// <param name="SpaceNum">¿Õ¸ñËõ½øÊýÄ¿</param>
-        /// <param name="Text">ÎÄ±¾</param>
-        /// <returns></returns>
-        public string AppendSpace(int SpaceNum, string Text)
+        #region å¢žåŠ æ–‡æœ¬
+
+        public StringPlus Append(string text)
         {
-            str.Append(Space(SpaceNum));
-            str.Append(Text);           
-            return str.ToString();
+            _str.Append(text);
+            return this;
         }
-		/// <summary>
-		/// ×·¼ÓÒ»ÐÐÎÄ±¾£¬Ç°Ãæ¼Ó¿Õ¸ñËõ½ø£¬ºóÃæ´ø»Ø³µ»»ÐÐ¡£
-		/// </summary>
-		/// <param name="SpaceNum">¿Õ¸ñËõ½øÊýÄ¿</param>
-		/// <param name="Text">ÎÄ±¾</param>
-		/// <returns></returns>
-		public string AppendSpaceLine(int SpaceNum,string Text)
-		{			
-			str.Append(Space(SpaceNum));
-			str.Append(Text);
-			str.Append("\r\n");
-			return str.ToString();
-		}
-		public override string ToString()
-		{
-			return str.ToString();
-		}
-		
-		#endregion
 
-        #region É¾³ý×Ö·û
-        /// <summary>
-        /// É¾³ý×îºó½áÎ²µÄÒ»¸ö¶ººÅ
-        /// </summary>
+        public StringPlus Append(char c, int count)
+        {
+            _str.Append(c, count);
+            return this;
+        }
+
+        #endregion
+
+        #region è¿½åŠ ä¸€è¡Œæ–‡æœ¬ï¼Œå¸¦å›žè½¦æ¢è¡Œã€‚
+
+        public StringPlus AppendLine()
+        {
+            _str.Append("\r\n");
+            return this;
+        }
+
+        public StringPlus AppendLine(string text)
+        {
+            _str.Append(text).Append("\r\n");
+            return this;
+        }
+
+        #endregion
+
+        #region è¿½åŠ ä¸€è¡Œæ–‡æœ¬ï¼Œå‰é¢åŠ ç©ºæ ¼ç¼©è¿›ï¼ŒåŽé¢å¸¦å›žè½¦æ¢è¡Œã€‚
+
+        public StringPlus AppendSpace(int spaceNum, string text)
+        {
+            if (spaceNum > 0)
+            {
+                _str.Append('\t', spaceNum);
+            }
+            _str.Append(text);
+            return this;
+        }
+
+        public StringPlus AppendSpaceLine(int spaceNum, string text)
+        {
+            if (spaceNum > 0)
+            {
+                _str.Append('\t', spaceNum);
+            }
+            _str.Append(text).Append("\r\n");
+            return this;
+        }
+
+        public override string ToString()
+        {
+            return _str.ToString();
+        }
+
+        #endregion
+
+        #region åˆ é™¤å­—ç¬¦
+
         public void DelLastComma()
         {
-            string strtemp = str.ToString();            
-            int n=strtemp.LastIndexOf(",");
-            if (n > 0)
+            if (_str.Length == 0)
             {
-                str = new StringBuilder();
-                str.Append(strtemp.Substring(0, n));
-            }            
-        }
-
-        /// <summary>
-        /// É¾³ý×îºó½áÎ²µÄÖ¸¶¨×Ö·ûºóµÄ×Ö·û
-        /// </summary>
-        public void DelLastChar(string strchar)
-        {
-            string strtemp = str.ToString();
-            int n = strtemp.LastIndexOf(strchar);
-            if (n > 0)
+                return;
+            }
+            for (int i = _str.Length - 1; i >= 0; i--)
             {
-                str = new StringBuilder();
-                str.Append(strtemp.Substring(0, n));
+                if (_str[i] == ',')
+                {
+                    _str.Length = i;
+                    return;
+                }
             }
         }
 
-    
-        /// <summary>
-        /// É¾³ýÖ¸¶¨Î»ÖÃµÄ×Ö·û
-        /// </summary>
-        /// <param name="Start">¿ªÊ¼Ë÷Òý</param>
-        /// <param name="Num">É¾³ý¸öÊý</param>
-        public void Remove(int Start, int Num)
+        public void DelLastChar(string strchar)
         {
-            //string strtemp = str.ToString();
-            //str = new StringBuilder();
-            //str.Append(strtemp.Substring(0, strtemp.LastIndexOf(strchar)));
-            str.Remove(Start, Num);
+            if (_str.Length == 0 || string.IsNullOrEmpty(strchar))
+            {
+                return;
+            }
+            int n = _str.ToString().LastIndexOf(strchar, StringComparison.Ordinal);
+            if (n > 0)
+            {
+                _str.Length = n;
+            }
+        }
+
+        public void Remove(int start, int count)
+        {
+            _str.Remove(start, count);
+        }
+
+        public void Clear()
+        {
+            _str.Clear();
         }
 
         #endregion

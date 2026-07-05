@@ -1,193 +1,186 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Windows.Forms;
 using System.Text;
 using System.Data;
 using System.IO;
 using Maticsoft.CmConfig;
 using Maticsoft.Utility;
+
 namespace Maticsoft.CodeHelper
 {
-    /// <summary>
-    /// ¥˙¬Î–≠÷˙Õ®”√¿‡
-    /// </summary>
     public class CodeCommon
     {
-        static string datatypefile = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\') + "\\DatatypeMap.cfg";
+        private static readonly string datatypefile = 
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\'), "DatatypeMap.cfg");
 
-        #region ÀıΩ¯º‰∏Ù
-        /// <summary>
-        /// ÀıΩ¯º‰∏Ù
-        /// </summary>
-        /// <param name="num"></param>
-        /// <returns></returns>
+        private static readonly Dictionary<string, string> _dbParaHeadMap = 
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "SQL2000", "Sql" },
+                { "SQL2005", "Sql" },
+                { "SQL2008", "Sql" },
+                { "SQL2012", "Sql" },
+                { "Oracle", "Oracle" },
+                { "MySQL", "MySql" },
+                { "OleDb", "OleDb" },
+                { "SQLite", "SQLite" }
+            };
+
+        private static readonly Dictionary<string, string> _dbParaDbTypeMap = 
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "SQL2000", "SqlDbType" },
+                { "SQL2005", "SqlDbType" },
+                { "SQL2008", "SqlDbType" },
+                { "SQL2012", "SqlDbType" },
+                { "Oracle", "OracleType" },
+                { "MySQL", "MySqlDbType" },
+                { "OleDb", "OleDbType" },
+                { "SQLite", "DbType" }
+            };
+
+        private static readonly Dictionary<string, string> _procTypeConfigMap = 
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "SQL2000", "SQLDbType" },
+                { "SQL2005", "SQLDbType" },
+                { "SQL2008", "SQLDbType" },
+                { "SQL2012", "SQLDbType" },
+                { "Oracle", "OraDbType" },
+                { "MySQL", "MySQLDbType" },
+                { "OleDb", "OleDbDbType" },
+                { "SQLite", "SQLiteType" }
+            };
+
+        private static readonly char[] hexDigits = 
+            {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
+
+        private static readonly char[] descSeparators = { ';', 'Ôºå', ',' };
+
+        #region Áº©ËøõÈó¥Èöî
+
         public static string Space(int num)
         {
-            StringBuilder str = new StringBuilder();
-            for (int n = 0; n < num; n++)
+            if (num <= 0)
             {
-                str.Append("\t");
+                return string.Empty;
             }
-            return str.ToString();
+            return new string('\t', num);
         }
-        #endregion
-        
-        #region ◊™ªª  ˝æ›ø‚◊÷∂Œ¿‡–Õ Œ™ c#¿‡–Õ
 
-        /// <summary>
-        /// ◊™ªª°æ ˝æ›ø‚◊÷∂Œ¿‡–Õ°ø =°∑Œ™°æc#¿‡–Õ°ø
-        /// </summary>
-        /// <param name="dbtype"> ˝æ›ø‚◊÷∂Œ¿‡–Õ</param>
-        /// <returns>c#¿‡–Õ</returns>		
+        #endregion
+
+        #region ËΩ¨Êç¢ Êï∞ÊçÆÂ∫ìÂ≠óÊÆµÁ±ªÂûã ‰∏∫ c#Á±ªÂûã
+
         public static string DbTypeToCS(string dbtype)
         {
-            string CSType = "string";
-            if (File.Exists(datatypefile))
-            {                
-                string val = DatatypeMap.GetValueFromCfg(datatypefile,"DbToCS", dbtype.ToLower().Trim());
-                if (val == "")
-                {
-                    CSType = dbtype.ToLower().Trim();
-                }
-                else
-                {
-                    CSType = val;
-                }               
+            if (string.IsNullOrEmpty(dbtype))
+            {
+                return "string";
             }
-            return CSType;           
 
+            if (File.Exists(datatypefile))
+            {
+                string val = DatatypeMap.GetValueFromCfg(datatypefile, "DbToCS", dbtype.ToLower().Trim());
+                if (!string.IsNullOrEmpty(val))
+                {
+                    return val;
+                }
+            }
+            return dbtype.ToLower().Trim();
         }
+
         #endregion
 
-        #region  «∑Òc#÷–µƒ÷µ¿‡–Õ
-        /// <summary>
-        ///  «∑Òc#÷–µƒ÷µ¿‡–Õ
-        /// </summary>
+        #region ÊòØÂê¶c#‰∏≠ÁöÑÂÄºÁ±ªÂûã
+
         public static bool isValueType(string cstype)
         {
-            bool isval = false;
-            if (File.Exists(datatypefile))
-            {                
-                string val = DatatypeMap.GetValueFromCfg(datatypefile, "ValueType", cstype.Trim());
-                if (val == "true" || val == " «")
-                {
-                    isval = true;
-                }
+            if (string.IsNullOrEmpty(cstype) || !File.Exists(datatypefile))
+            {
+                return false;
             }
-            return isval;            
+
+            string val = DatatypeMap.GetValueFromCfg(datatypefile, "ValueType", cstype.Trim());
+            return (val == "true" || val == "ÊòØ");
         }
+
         #endregion
 
-        #region £®¥Ê¥¢π˝≥Ã≤Œ ˝£©µ√µΩ  ˝æ›ø‚◊÷∂Œ¿‡–Õ µƒ ≥§∂» (∞¸¿® «∑Ò–Ë“™º”)
+        #region ÔºàÂ≠òÂÇ®ËøáÁ®ãÂèÇÊï∞ÔºâÂæóÂà∞ Êï∞ÊçÆÂ∫ìÂ≠óÊÆµÁ±ªÂûã ÁöÑ ÈïøÂ∫¶ (ÂåÖÊã¨ÊòØÂê¶ÈúÄË¶ÅÂä†)
 
-        /// <summary>
-        /// £®¥Ê¥¢π˝≥Ã≤Œ ˝£©µ√µΩ ˝æ›ø‚◊÷∂Œ¿‡–Õµƒ≥§∂»(∞¸¿® «∑Ò–Ë“™º”)
-        /// </summary>
-        /// <param name="dbtype"> ˝æ›ø‚◊÷∂Œ¿‡–Õ</param>
-        /// <returns></returns>
-        public static string DbTypeLength(string dbtype,string datatype, string Length)
+        public static string DbTypeLength(string dbtype, string datatype, string Length)
         {
-            string strtype = "";
-            switch (dbtype)
+            string lenVal = GetDbTypeLenVal(dbtype, datatype, Length);
+            string procType = CSToProcType(dbtype, datatype);
+
+            if (!string.IsNullOrEmpty(lenVal))
             {
-                case "SQL2000":
-                case "SQL2005":
-                case "SQL2008":
-                case "SQL2012":
-                    strtype = DbTypeLengthSQL(dbtype,datatype, Length);
-                    break;
-                case "Oracle":
-                    strtype = DbTypeLengthOra(datatype, Length);
-                    break;
-                case "MySQL":
-                    strtype = DbTypeLengthMySQL(datatype, Length);
-                    break;
-                case "OleDb":
-                    strtype = DbTypeLengthOleDb(datatype, Length);
-                    break;
-                case "SQLite":
-                    strtype = DbTypeLengthSQLite(datatype, Length);
-                    break;
+                if (string.Equals(lenVal, "MAX", StringComparison.OrdinalIgnoreCase))
+                {
+                    lenVal = "-1";
+                }
+                return procType + "," + lenVal;
             }
-            return strtype;
+            return procType;
         }
-        
-        #region DbTypeLength
-        /// <summary>
-        /// µ√µΩƒ≥÷÷¿‡–Õ◊÷∂Œ”¶∏√µƒ≥§∂»
-        /// </summary>
+
+        private static string GetDbTypeLenVal(string dbType, string dataType, string length)
+        {
+            if (string.IsNullOrEmpty(dataType))
+            {
+                return string.Empty;
+            }
+
+            string typeTrim = dataType.Trim();
+            string typeLower = typeTrim.ToLower();
+            bool isSQLServer = dbType.StartsWith("SQL", StringComparison.OrdinalIgnoreCase);
+
+            if (isSQLServer)
+            {
+                return GetSQLDataTypeLenVal(typeTrim, length);
+            }
+
+            switch (dbType)
+            {
+                case "Oracle":
+                    return GetOracleLenVal(typeLower, length);
+                case "MySQL":
+                    return GetMySQLLenVal(typeLower, length);
+                case "OleDb":
+                    return GetOleDbLenVal(typeTrim, length);
+                case "SQLite":
+                    return GetSQLiteLenVal(typeTrim, length);
+                default:
+                    return length;
+            }
+        }
+
         public static string GetDataTypeLenVal(string datatype, string Length)
         {
-            string LenVal = "";
+            return GetSQLDataTypeLenVal(datatype, Length);
+        }
+
+        private static string GetSQLDataTypeLenVal(string datatype, string Length)
+        {
             switch (datatype.Trim())
             {
                 case "int":
-                    if (Length == "")
-                    {
-                        LenVal = "4";
-                    }
-                    else
-                    {
-                        LenVal = Length;
-                    }
-                    break;                
-                case "char":                
-                    {
-                        if (Length.Trim() == "")
-                        {
-                            LenVal = "10";
-                        }
-                        else
-                        {
-                            LenVal = Length;
-                        }
-                    }
-                    break;                
+                    return string.IsNullOrEmpty(Length) ? "4" : Length;
+                case "char":
+                    return string.IsNullOrWhiteSpace(Length) ? "10" : Length;
                 case "nchar":
-                    {
-                        LenVal = Length;
-                        if (Length.Trim() == "")
-                        {
-                            LenVal = "10";
-                        }
-                        //else
-                        //{
-                        //    LenVal = (int.Parse(Length.Trim()) / 2).ToString();
-                        //}   
-                    }
-                    break;
+                    return string.IsNullOrWhiteSpace(Length) ? "10" : Length;
                 case "varchar":
                 case "nvarchar":
                 case "varbinary":
+                    if (Length.Length == 0 || Length == "0" || Length == "-1")
                     {
-                        LenVal = Length;
-                        if (Length.Length == 0 || Length == "0" || Length == "-1")
-                        {
-                            LenVal = "MAX";
-                        }
-
-                        //else
-                        //{
-                        //    Length = (int.Parse(Length) / 2).ToString();
-                        //}
-                        //if (Length.Trim() == "")
-                        //{
-                        //    LenVal = "50";
-                        //}
-                        //else
-                        //{
-                        //    if (int.Parse(Length.Trim()) < 1)
-                        //    {
-                        //        LenVal = "";
-                        //    }
-                        //}
+                        return "MAX";
                     }
-                    break;
-                
+                    return Length;
                 case "bit":
-                    LenVal = "1";
-                    break;
+                    return "1";
                 case "float":
                 case "numeric":
                 case "decimal":
@@ -196,77 +189,27 @@ namespace Maticsoft.CodeHelper
                 case "binary":
                 case "smallint":
                 case "bigint":
-                    LenVal = Length;
-                    break;
+                    return Length;
                 case "image":
                 case "datetime":
                 case "smalldatetime":
                 case "ntext":
                 case "text":
-                    break;
+                    return string.Empty;
                 default:
-                    LenVal = Length;
-                    break;
+                    return Length;
             }
-            return LenVal;
         }
-        private static string DbTypeLengthSQL(string dbtype, string datatype, string Length)
+
+        private static string GetOracleLenVal(string typeLower, string length)
         {
-            string LenVal = GetDataTypeLenVal(datatype,Length);
-            string lenstr = "";
-            if ( LenVal != "" )
-            {
-                if(LenVal == "MAX")
-                {
-                    LenVal = "-1";
-                }
-                lenstr = CSToProcType(dbtype, datatype) + "," + LenVal;
-            }
-            else
-            {
-                lenstr = CSToProcType(dbtype, datatype);
-            }
-            return lenstr;
-        }
-        private static string DbTypeLengthOra(string datatype, string Length)
-        {
-            string len = "";
-            switch (datatype.Trim().ToLower())
+            switch (typeLower)
             {
                 case "number":
-                    if (Length == "")
-                    {
-                        len = "4";
-                    }
-                    else
-                    {
-                        len = Length;
-                    }
-                    break;
+                    return string.IsNullOrEmpty(length) ? "4" : length;
                 case "varchar2":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
                 case "char":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
+                    return string.IsNullOrEmpty(length) ? "50" : length;
                 case "date":
                 case "nchar":
                 case "nvarchar2":
@@ -274,61 +217,21 @@ namespace Maticsoft.CodeHelper
                 case "long raw":
                 case "bfile":
                 case "blob":
-                    break;
+                    return string.Empty;
                 default:
-                    len = Length;
-                    break;
+                    return length;
             }
-
-            if (len != "")
-            {
-                len = CSToProcType("Oracle", datatype) + "," + len;
-            }
-            else
-            {
-                len = CSToProcType("Oracle", datatype);
-            }
-            return len;
         }
-        private static string DbTypeLengthMySQL(string datatype, string Length)
+
+        private static string GetMySQLLenVal(string typeLower, string length)
         {
-            string len = "";
-            switch (datatype.Trim().ToLower())
+            switch (typeLower)
             {
                 case "number":
-                    if (Length == "")
-                    {
-                        len = "4";
-                    }
-                    else
-                    {
-                        len = Length;
-                    }
-                    break;
+                    return string.IsNullOrEmpty(length) ? "4" : length;
                 case "varchar2":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
                 case "char":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
+                    return string.IsNullOrEmpty(length) ? "50" : length;
                 case "date":
                 case "nchar":
                 case "nvarchar2":
@@ -336,65 +239,23 @@ namespace Maticsoft.CodeHelper
                 case "long raw":
                 case "bfile":
                 case "blob":
-                    //len = Length;
-                    break;
+                    return string.Empty;
                 default:
-                    len = Length;
-                    break;
+                    return length;
             }
-
-            if (len != "")
-            {
-                len = CSToProcType("MySQL", datatype) + "," + len;
-            }
-            else
-            {
-                len = CSToProcType("MySQL", datatype);
-            }
-            return len;
         }
-        private static string DbTypeLengthOleDb(string datatype, string Length)
+
+        private static string GetOleDbLenVal(string datatype, string Length)
         {
-            string len = "";
             switch (datatype.Trim())
             {
                 case "int":
-                    if (Length == "")
-                    {
-                        len = "4";
-                    }
-                    else
-                    {
-                        len = Length;
-                    }
-                    break;
+                    return string.IsNullOrEmpty(Length) ? "4" : Length;
                 case "varchar":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
                 case "char":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
+                    return string.IsNullOrEmpty(Length) ? "50" : Length;
                 case "bit":
-                    len = "1";
-                    break;
+                    return "1";
                 case "float":
                 case "numeric":
                 case "decimal":
@@ -403,8 +264,7 @@ namespace Maticsoft.CodeHelper
                 case "binary":
                 case "smallint":
                 case "bigint":
-                    len = Length;
-                    break;
+                    return Length;
                 case "image":
                 case "datetime":
                 case "smalldatetime":
@@ -412,65 +272,24 @@ namespace Maticsoft.CodeHelper
                 case "nvarchar":
                 case "ntext":
                 case "text":
-                    break;
+                    return string.Empty;
                 default:
-                    len = Length;
-                    break;
+                    return Length;
             }
-
-            if (len != "")
-            {
-                len = CSToProcType("OleDb", datatype) + "," + len;
-            }
-            else
-            {
-                len = CSToProcType("OleDb", datatype);
-            }
-            return len;
         }
-        private static string DbTypeLengthSQLite(string datatype, string Length)
+
+        private static string GetSQLiteLenVal(string datatype, string Length)
         {
-            string len = "";
             switch (datatype.Trim())
             {
                 case "int":
                 case "integer":
-                    if (Length == "")
-                    {
-                        len = "4";
-                    }
-                    else
-                    {
-                        len = Length;
-                    }
-                    break;
+                    return string.IsNullOrEmpty(Length) ? "4" : Length;
                 case "varchar":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
                 case "char":
-                    {
-                        if (Length == "")
-                        {
-                            len = "50";
-                        }
-                        else
-                        {
-                            len = Length;
-                        }
-                    }
-                    break;
+                    return string.IsNullOrEmpty(Length) ? "50" : Length;
                 case "bit":
-                    len = "1";
-                    break;
+                    return "1";
                 case "float":
                 case "numeric":
                 case "decimal":
@@ -480,8 +299,7 @@ namespace Maticsoft.CodeHelper
                 case "smallint":
                 case "bigint":
                 case "blob":
-                    len = Length;
-                    break;
+                    return Length;
                 case "image":
                 case "datetime":
                 case "smalldatetime":
@@ -492,197 +310,64 @@ namespace Maticsoft.CodeHelper
                 case "time":
                 case "date":
                 case "boolean":
-                    break;
+                    return string.Empty;
                 default:
-                    len = Length;
-                    break;
+                    return Length;
             }
-
-            if (len != "")
-            {
-                len = CSToProcType("SQLite", datatype) + "," + len;
-            }
-            else
-            {
-                len = CSToProcType("SQLite", datatype);
-            }
-            return len;
         }
-        #endregion
-
 
         #endregion
 
-        #region ◊™ªª °æc#¿‡–Õ ∫Õ  ˝æ›¿‡–Õ°ø ◊™Œ™ °æ¥Ê¥¢π˝≥Ãµƒ≤Œ ˝°ø
+        #region ËΩ¨Êç¢ „Äêc#Á±ªÂûã Âíå Êï∞ÊçÆÁ±ªÂûã„Äë ËΩ¨‰∏∫ „ÄêÂ≠òÂÇ®ËøáÁ®ãÁöÑÂèÇÊï∞„Äë
 
-        /// <summary>
-        /// ◊™ªªc#¿‡–Õ∫Õ ˝æ›¿‡–Õ◊™Œ™¥Ê¥¢π˝≥Ãµƒ≤Œ ˝¿‡–Õ
-        /// </summary>
-        /// <param name="dbtype"> ˝æ›ø‚◊÷∂Œ¿‡–Õ</param>
-        /// <returns>c#¿‡–Õ</returns>
         public static string CSToProcType(string DbType, string cstype)
         {
-            string strtype = cstype;
-            switch (DbType)
+            if (string.IsNullOrEmpty(cstype))
             {
-                case "SQL2000":
-                case "SQL2005":
-                case "SQL2008":
-                case "SQL2012":
-                    strtype = CSToProcTypeSQL(cstype);
-                    break;
-                case "Oracle":
-                    strtype = CSToProcTypeOra(cstype);
-                    break;
-                case "MySQL":
-                    strtype = CSToProcTypeMySQL(cstype);
-                    break;
-                case "OleDb":
-                    strtype = CSToProcTypeOleDb(cstype);
-                    break;
-                case "SQLite":
-                    strtype = CSToProcTypeSQLite(cstype);
-                    break;
+                return cstype;
             }
-            return strtype;
-        }
 
-        #region CSToProcType
-
-        private static string CSToProcTypeSQL(string cstype)
-        {
-            string CSType = cstype;
-            if (File.Exists(datatypefile))
+            if (!File.Exists(datatypefile))
             {
-                //datatype = new Maticsoft.Utility.INIFile(datatypefile);
-                //string val = datatype.IniReadValue("ToSQLProc", cstype.ToLower().Trim());
-                string val = DatatypeMap.GetValueFromCfg(datatypefile, "SQLDbType", cstype.ToLower().Trim());
-                if (val == "")
-                {
-                    CSType = cstype.ToLower().Trim();
-                }
-                else
-                {
-                    CSType = val;
-                }
+                return cstype.ToLower().Trim();
             }
-            return CSType;           
-        }
 
-        private static string CSToProcTypeOra(string cstype)
-        {
-            string CSType = cstype;
-            if (File.Exists(datatypefile))
+            string configSection;
+            if (!_procTypeConfigMap.TryGetValue(DbType, out configSection))
             {
-                //datatype = new Maticsoft.Utility.INIFile(datatypefile);
-                //string val = datatype.IniReadValue("ToOraProc", cstype.ToLower().Trim());
-                string val = DatatypeMap.GetValueFromCfg(datatypefile, "OraDbType", cstype.ToLower().Trim());
-                if (val == "")
-                {
-                    CSType = cstype.ToLower().Trim();
-                }
-                else
-                {
-                    CSType = val;
-                }
+                return cstype;
             }
-            return CSType;  
-        }
 
-        private static string CSToProcTypeMySQL(string cstype)
-        {
-            string CSType = cstype;
-            if (File.Exists(datatypefile))
-            {
-                //datatype = new Maticsoft.Utility.INIFile(datatypefile);
-                //string val = datatype.IniReadValue("ToMySQLProc", cstype.ToLower().Trim());
-                string val = DatatypeMap.GetValueFromCfg(datatypefile, "MySQLDbType", cstype.ToLower().Trim());
-                if (val == "")
-                {
-                    CSType = cstype.ToLower().Trim();
-                }
-                else
-                {
-                    CSType = val;
-                }
-            }
-            return CSType;
-        }
-
-        private static string CSToProcTypeOleDb(string cstype)
-        {
-            string CSType = cstype;
-            if (File.Exists(datatypefile))
-            {
-                //datatype = new Maticsoft.Utility.INIFile(datatypefile);
-                //string val = datatype.IniReadValue("ToOleDbProc", cstype.ToLower().Trim());
-                string val = DatatypeMap.GetValueFromCfg(datatypefile, "OleDbDbType", cstype.ToLower().Trim());
-                if (val == "")
-                {
-                    CSType = cstype.ToLower().Trim();
-                }
-                else
-                {
-                    CSType = val;
-                }
-            }
-            return CSType;  
-        }
-
-        private static string CSToProcTypeSQLite(string cstype)
-        {
-            string CSType = cstype;
-            if (File.Exists(datatypefile))
-            {
-                //datatype = new Maticsoft.Utility.INIFile(datatypefile);
-                //string val = datatype.IniReadValue("ToSQLiteProc", cstype.ToLower().Trim());
-                string val = DatatypeMap.GetValueFromCfg(datatypefile, "SQLiteType", cstype.ToLower().Trim());
-                if (val == "")
-                {
-                    CSType = cstype.ToLower().Trim();
-                }
-                else
-                {
-                    CSType = val;
-                }
-            }
-            return CSType;
+            string val = DatatypeMap.GetValueFromCfg(datatypefile, configSection, cstype.ToLower().Trim());
+            return string.IsNullOrEmpty(val) ? cstype.ToLower().Trim() : val;
         }
 
         #endregion
 
-        #endregion
+        #region ËØ•Êï∞ÊçÆÁ±ªÂûãÊòØÂê¶Âä†ÂçïÂºïÂè∑
 
-
-        #region ∏√ ˝æ›¿‡–Õ «∑Òº”µ•“˝∫≈
-
-        /// <summary>
-        /// ∏√ ˝æ›¿‡–Õ «∑Òº”µ•“˝∫≈
-        /// </summary>
-        /// <param name="columnType"> ˝æ›ø‚¿‡–Õ</param>
-        /// <returns></returns>
         public static bool IsAddMark(string columnType)
         {
-            bool isadd = false;            
-            if (File.Exists(datatypefile))
-            {                
-                string val = DatatypeMap.GetValueFromCfg(datatypefile, "AddMark", columnType.ToLower().Trim());
-                if (val == "true" || val == " «")
-                {
-                    isadd = true;
-                }                
+            if (string.IsNullOrEmpty(columnType) || !File.Exists(datatypefile))
+            {
+                return false;
             }
-            return isadd;           
+
+            string val = DatatypeMap.GetValueFromCfg(datatypefile, "AddMark", columnType.ToLower().Trim());
+            return (val == "true" || val == "ÊòØ");
         }
+
         #endregion
 
+        #region byteÂûãÊï∞ÊçÆËΩ¨16ËøõÂà∂
 
-        #region byte–Õ ˝æ›◊™16Ω¯÷∆ 
-
-        static char[] hexDigits = {'0', '1', '2', '3', '4', '5', '6', '7',
-									  '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
         public static string ToHexString(byte[] bytes)
         {
+            if (bytes == null || bytes.Length == 0)
+            {
+                return "0x";
+            }
+
             char[] chars = new char[bytes.Length * 2];
             for (int i = 0; i < bytes.Length; i++)
             {
@@ -690,68 +375,51 @@ namespace Maticsoft.CodeHelper
                 chars[i * 2] = hexDigits[b >> 4];
                 chars[i * 2 + 1] = hexDigits[b & 0xF];
             }
-            string str = new string(chars);
-            return "0x" + str.Substring(0, bytes.Length);
+            return "0x" + new string(chars);
         }
 
         #endregion
 
-        #region  µ√µΩ±Ìµƒ◊÷∂ŒList∂‘œÛ–≈œ¢
-        /// <summary>
-        /// Ω´°æ◊÷∂Œ–≈œ¢±Ì ˝æ›DataTable°ø◊™Œ™ °æÀ˘”–◊÷∂Œ∂‘œÛ ˝◊ÈList-ColumnInfo°ø
-        /// </summary>
+        #region  ÂæóÂà∞Ë°®ÁöÑÂ≠óÊÆµListÂØπË±°‰ø°ÊÅØ
+
         public static List<ColumnInfo> GetColumnInfos(DataTable dt)
         {
             List<ColumnInfo> keys = new List<ColumnInfo>();
-            if (dt != null)
-            {
-                ArrayList colexist = new ArrayList();// «∑Ò“—æ≠¥Ê‘⁄
-                ColumnInfo key;
-                foreach (DataRow row in dt.Rows)
-                {
-                    string Colorder = row["Colorder"].ToString();
-                    string ColumnName = row["ColumnName"].ToString();
-                    string TypeName = row["TypeName"].ToString();
-                    string isIdentity = row["IsIdentity"].ToString();
-                    string IsPK = row["IsPK"].ToString();
-                    string Length = row["Length"].ToString();
-                    string Preci = row["Preci"].ToString();
-                    string Scale = row["Scale"].ToString();
-                    string cisNull = row["cisNull"].ToString();
-                    string DefaultVal = row["DefaultVal"].ToString();
-                    string DeText = row["DeText"].ToString();
-
-                    key = new ColumnInfo();
-                    key.ColumnOrder = Colorder;
-                    key.ColumnName = ColumnName;
-                    key.TypeName = TypeName;                                        
-                    key.IsIdentity = (isIdentity == "°Ã") ? true : false;
-                    key.IsPrimaryKey = (IsPK == "°Ã") ? true : false;
-                    key.Length = Length;
-                    key.Precision = Preci;
-                    key.Scale = Scale;
-                    key.Nullable = (cisNull == "°Ã") ? true : false; 
-                    key.DefaultVal = DefaultVal;
-                    key.Description = DeText;
-                    
-                    if (!colexist.Contains(ColumnName))
-                    {
-                        keys.Add(key);
-                        colexist.Add(ColumnName);
-                    }
-                }
-                return keys;
-            }
-            else
+            if (dt == null)
             {
                 return null;
             }
- 
+
+            HashSet<string> colExist = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (DataRow row in dt.Rows)
+            {
+                string columnName = row["ColumnName"].ToString();
+
+                if (colExist.Contains(columnName))
+                {
+                    continue;
+                }
+
+                ColumnInfo key = new ColumnInfo();
+                key.ColumnOrder = row["Colorder"].ToString();
+                key.ColumnName = columnName;
+                key.TypeName = row["TypeName"].ToString();
+                key.IsIdentity = (row["IsIdentity"].ToString() == "‚àö");
+                key.IsPrimaryKey = (row["IsPK"].ToString() == "‚àö");
+                key.Length = row["Length"].ToString();
+                key.Precision = row["Preci"].ToString();
+                key.Scale = row["Scale"].ToString();
+                key.Nullable = (row["cisNull"].ToString() == "‚àö");
+                key.DefaultVal = row["DefaultVal"].ToString();
+                key.Description = row["DeText"].ToString();
+
+                keys.Add(key);
+                colExist.Add(columnName);
+            }
+            return keys;
         }
 
-        /// <summary>
-        /// Ω´°æÀ˘”–◊÷∂Œ∂‘œÛ ˝◊ÈList-ColumnInfo°ø◊™Œ™ °æ◊÷∂Œ–≈œ¢±Ì ˝æ›DataTable°ø
-        /// </summary>        
         public static DataTable GetColumnInfoDt(List<ColumnInfo> collist)
         {
             DataTable cTable = new DataTable();
@@ -767,55 +435,61 @@ namespace Maticsoft.CodeHelper
             cTable.Columns.Add("defaultVal");
             cTable.Columns.Add("deText");
 
-            foreach(ColumnInfo col in collist)
+            if (collist == null)
+            {
+                return cTable;
+            }
+
+            foreach (ColumnInfo col in collist)
             {
                 DataRow newRow = cTable.NewRow();
                 newRow["colorder"] = col.ColumnOrder;
-                newRow["ColumnName"] = col.ColumnName;                
+                newRow["ColumnName"] = col.ColumnName;
                 newRow["TypeName"] = col.TypeName;
                 newRow["Length"] = col.Length;
                 newRow["Preci"] = col.Precision;
                 newRow["Scale"] = col.Scale;
-                newRow["IsIdentity"] = (col.IsIdentity) ? "°Ã" : "";
-                newRow["isPK"] = (col.IsPrimaryKey) ? "°Ã" : "";
-                newRow["cisNull"] = (col.Nullable) ? "°Ã" : "";
+                newRow["IsIdentity"] = (col.IsIdentity) ? "‚àö" : "";
+                newRow["isPK"] = (col.IsPrimaryKey) ? "‚àö" : "";
+                newRow["cisNull"] = (col.Nullable) ? "‚àö" : "";
                 newRow["defaultVal"] = col.DefaultVal;
                 newRow["deText"] = col.Description;
                 cTable.Rows.Add(newRow);
             }
-            return cTable;	
+            return cTable;
         }
+
         #endregion
 
-        #region µ√µΩ±Í ∂¡–◊÷∂Œ
+        #region ÂæóÂà∞Ê†áËØÜÂàóÂ≠óÊÆµ
 
-        /// <summary>
-        /// µ√µΩ±Í ∂¡–◊÷∂Œ
-        /// </summary>
-        /// <param name="keys"></param>
-        /// <returns></returns>
         public static ColumnInfo GetIdentityKey(List<ColumnInfo> keys)
-        {           
+        {
+            if (keys == null)
+            {
+                return null;
+            }
+
             foreach (ColumnInfo field in keys)
-            {                
+            {
                 if (field.IsIdentity)
                 {
                     return field;
                 }
             }
-            return null;        
+            return null;
         }
 
-        /// <summary>
-        ///  «∑Ò”–÷˜º¸◊÷∂Œ£¨«“÷˜º¸◊÷∂Œ≤¢≤ª «±Í ∂◊÷∂Œ°£
-        /// </summary>
-        /// <param name="keys"></param>
-        /// <returns></returns>
         public static bool HasNoIdentityKey(List<ColumnInfo> keys)
         {
+            if (keys == null)
+            {
+                return false;
+            }
+
             foreach (ColumnInfo field in keys)
             {
-                if ((field.IsPrimaryKey)&&(!field.IsIdentity))
+                if (field.IsPrimaryKey && !field.IsIdentity)
                 {
                     return true;
                 }
@@ -825,118 +499,85 @@ namespace Maticsoft.CodeHelper
 
         #endregion
 
-        #region  ∏˘æ›¡––≈œ¢ µ√µΩ≤Œ ˝µƒ¡–±Ì(ª˘”⁄Parameter∑Ω Ω)
+        #region  Ê†πÊçÆÂàó‰ø°ÊÅØ ÂæóÂà∞ÂèÇÊï∞ÁöÑÂàóË°®(Âü∫‰∫éParameterÊñπÂºè)
 
-        /// <summary>
-        /// ≤ªÕ¨ ˝æ›ø‚¿‡µƒ«∞◊∫
-        /// </summary>
         public static string DbParaHead(string DbType)
         {
-            switch (DbType)
+            string result;
+            if (_dbParaHeadMap.TryGetValue(DbType, out result))
             {
-                case "SQL2000":
-                case "SQL2005":
-                case "SQL2008":
-                case "SQL2012":
-                    return "Sql";
-                case "Oracle":
-                    return "Oracle";
-                case "MySQL":
-                    return "MySql";
-                case "OleDb":
-                    return "OleDb";
-                case "SQLite":
-                    return "SQLite";
-                default:
-                    return "Sql";
+                return result;
             }
-
+            return "Sql";
         }
-        /// <summary>
-        ///  ≤ªÕ¨ ˝æ›ø‚◊÷∂Œ¿‡–Õ
-        /// </summary>
+
         public static string DbParaDbType(string DbType)
         {
-            switch (DbType)
+            string result;
+            if (_dbParaDbTypeMap.TryGetValue(DbType, out result))
             {
-                case "SQL2000":
-                case "SQL2005":
-                case "SQL2008":
-                case "SQL2012":
-                    return "SqlDbType";
-                case "Oracle":
-                    return "OracleType";
-                case "OleDb":
-                    return "OleDbType";
-                case "MySQL":
-                    return "MySqlDbType";
-                case "SQLite":
-                    return "DbType";
-                default:
-                    return "SqlDbType";
+                return result;
             }
+            return "SqlDbType";
         }
 
-        /// <summary>
-        /// ¥Ê¥¢π˝≥Ã≤Œ ˝ µ˜”√∑˚∫≈@
-        /// </summary>
         public static string preParameter(string DbType)
-        {           
-            string Prefix = "@";
+        {
+            string prefix = "@";
             if (File.Exists(datatypefile))
             {
                 string val = DatatypeMap.GetValueFromCfg(datatypefile, "ParamePrefix", DbType.ToUpper().Trim());
-                if (val == "")
+                if (!string.IsNullOrEmpty(val))
                 {
-                    Prefix = DbType.ToUpper().Trim();
-                }
-                else
-                {
-                    Prefix = val;
+                    prefix = val;
                 }
             }
-            return Prefix;
+            return prefix;
         }
-                
-        /// <summary>
-        /// ÷˜º¸ªÚÃıº˛◊÷∂Œ÷– «∑Ò”–±Í ∂¡–
-        /// </summary>
+
         public static bool IsHasIdentity(List<ColumnInfo> Keys)
         {
-            bool isid = false;
-            if (Keys.Count > 0)
+            if (Keys == null || Keys.Count == 0)
             {
-                foreach (ColumnInfo key in Keys)
+                return false;
+            }
+
+            foreach (ColumnInfo key in Keys)
+            {
+                if (key.IsIdentity)
                 {
-                    if (key.IsIdentity)
-                    {
-                        isid = true;
-                    }
+                    return true;
                 }
             }
-            return isid;
+            return false;
         }
-        
-        /// <summary>
-        /// µ√µΩWhereÃıº˛”Ôæ‰ - Parameter∑Ω Ω (¿˝»Á£∫”√”⁄Exists  Delete  GetModel µƒwhere)
-        /// </summary>
-        /// <param name="keys"></param>
-        /// <returns></returns>
-        public static string GetWhereParameterExpression(List<ColumnInfo> keys, bool IdentityisPrior, string DbType)
+
+        private static bool UseIdentityColumn(List<ColumnInfo> keys, bool identityIsPrior)
         {
-            StringPlus strClass = new StringPlus();
             ColumnInfo field = GetIdentityKey(keys);
             bool hasPK = HasNoIdentityKey(keys);
+            return (identityIsPrior && field != null) || (!hasPK && field != null);
+        }
 
-            if ((IdentityisPrior && field != null) || (!hasPK && field != null)) //”–±Í ∂◊÷∂Œ
+        public static string GetWhereParameterExpression(List<ColumnInfo> keys, bool IdentityisPrior, string DbType)
+        {
+            if (keys == null)
             {
+                return string.Empty;
+            }
+
+            StringPlus strClass = new StringPlus();
+
+            if (UseIdentityColumn(keys, IdentityisPrior))
+            {
+                ColumnInfo field = GetIdentityKey(keys);
                 strClass.Append(field.ColumnName + "=" + preParameter(DbType) + field.ColumnName);
             }
             else
             {
                 foreach (ColumnInfo key in keys)
                 {
-                    if (key.IsPrimaryKey || !key.IsIdentity)// if (key.IsPK)
+                    if (key.IsPrimaryKey || !key.IsIdentity)
                     {
                         strClass.Append(key.ColumnName + "=" + preParameter(DbType) + key.ColumnName + " and ");
                     }
@@ -946,23 +587,25 @@ namespace Maticsoft.CodeHelper
             return strClass.Value;
         }
 
-        /// <summary>
-        /// …˙≥…sql”Ôæ‰÷–µƒ≤Œ ˝¡–±Ì(¿˝»Á£∫”√”⁄ Exists  Delete  GetModel µƒwhere≤Œ ˝∏≥÷µ)
-        /// </summary>
-        /// <param name="keys"></param>
-        /// <returns></returns>
         public static string GetPreParameter(List<ColumnInfo> keys, bool IdentityisPrior, string DbType)
         {
+            if (keys == null)
+            {
+                return string.Empty;
+            }
+
             StringPlus strclass = new StringPlus();
             StringPlus strclass2 = new StringPlus();
-            strclass.AppendSpaceLine(3, "" + DbParaHead(DbType) + "Parameter[] parameters = {");
+            string paraHead = DbParaHead(DbType);
+            string paraDbType = DbParaDbType(DbType);
+            string paraPrefix = preParameter(DbType);
 
-            ColumnInfo field = Maticsoft.CodeHelper.CodeCommon.GetIdentityKey(keys);
-            bool hasPK=HasNoIdentityKey(keys);
+            strclass.AppendSpaceLine(3, "" + paraHead + "Parameter[] parameters = {");
 
-            if ((IdentityisPrior && field != null) || (!hasPK && field != null)) //”–±Í ∂◊÷∂Œ
+            if (UseIdentityColumn(keys, IdentityisPrior))
             {
-                strclass.AppendSpaceLine(5, "new " + DbParaHead(DbType) + "Parameter(\"" + preParameter(DbType) + "" + field.ColumnName + "\", " + DbParaDbType(DbType) + "." + CodeCommon.DbTypeLength(DbType, field.TypeName, "") + ")");
+                ColumnInfo field = GetIdentityKey(keys);
+                strclass.AppendSpaceLine(5, "new " + paraHead + "Parameter(\"" + paraPrefix + "" + field.ColumnName + "\", " + paraDbType + "." + DbTypeLength(DbType, field.TypeName, "") + ")");
                 strclass2.AppendSpaceLine(3, "parameters[0].Value = " + field.ColumnName + ";");
             }
             else
@@ -970,112 +613,122 @@ namespace Maticsoft.CodeHelper
                 int n = 0;
                 foreach (ColumnInfo key in keys)
                 {
-                    if (key.IsPrimaryKey || !key.IsIdentity) //if (key.IsPK)
+                    if (key.IsPrimaryKey || !key.IsIdentity)
                     {
-                        strclass.AppendSpaceLine(5, "new " + DbParaHead(DbType) + "Parameter(\"" + preParameter(DbType) + "" + key.ColumnName + "\", " + DbParaDbType(DbType) + "." + CodeCommon.DbTypeLength(DbType, key.TypeName, key.Length) + "),");
+                        strclass.AppendSpaceLine(5, "new " + paraHead + "Parameter(\"" + paraPrefix + "" + key.ColumnName + "\", " + paraDbType + "." + DbTypeLength(DbType, key.TypeName, key.Length) + "),");
                         strclass2.AppendSpaceLine(3, "parameters[" + n.ToString() + "].Value = " + key.ColumnName + ";");
                         n++;
                     }
                 }
                 strclass.DelLastComma();
             }
-            strclass.AppendSpaceLine(3,"};");
+            strclass.AppendSpaceLine(3, "};");
             strclass.Append(strclass2.Value);
             return strclass.Value;
-
         }
 
         #endregion
 
-        #region  ∏˘æ›¡––≈œ¢ µ√µΩ≤Œ ˝µƒ¡–±Ì(ª˘”⁄SQL∑Ω Ω)
+        #region  Ê†πÊçÆÂàó‰ø°ÊÅØ ÂæóÂà∞ÂèÇÊï∞ÁöÑÂàóË°®(Âü∫‰∫éSQLÊñπÂºè)
 
-        /// <summary>
-        /// µ√µΩ∑Ω∑® ‰»Î≤Œ ˝∂®“Âµƒ¡–±Ì (¿˝»Á£∫”√”⁄Exists  Delete  GetModel µƒ≤Œ ˝¥´»Î)
-        /// </summary>
-        /// <param name="keys">÷˜º¸∫Õ±Í ∂¡–ºØ</param>
-        /// <param name="IdentityisPrior"> «∑Ò”≈œ» π”√±Í ∂¡–,true ”≈œ»±Í ∂¡–£¨false ”≈œ»÷˜º¸£¨null ∞¸¿®»´≤ø</param>
-        /// <returns></returns>
         public static string GetInParameter(List<ColumnInfo> keys, bool IdentityisPrior)
         {
-            StringPlus strClass = new StringPlus();           
-            ColumnInfo field = Maticsoft.CodeHelper.CodeCommon.GetIdentityKey(keys);           
-            if ((IdentityisPrior) &&(field != null)) //”–±Í ∂◊÷∂Œ
+            if (keys == null)
             {
-                strClass.Append(CodeCommon.DbTypeToCS(field.TypeName) + " " + field.ColumnName);
+                return string.Empty;
+            }
+
+            StringPlus strClass = new StringPlus();
+
+            if (IdentityisPrior && GetIdentityKey(keys) != null)
+            {
+                ColumnInfo field = GetIdentityKey(keys);
+                strClass.Append(DbTypeToCS(field.TypeName) + " " + field.ColumnName);
             }
             else
             {
                 foreach (ColumnInfo key in keys)
                 {
-                    if (key.IsPrimaryKey || !key.IsIdentity) //if (key.IsPK)
+                    if (key.IsPrimaryKey || !key.IsIdentity)
                     {
-                        strClass.Append(CodeCommon.DbTypeToCS(key.TypeName) + " " + key.ColumnName + ",");
+                        strClass.Append(DbTypeToCS(key.TypeName) + " " + key.ColumnName + ",");
                     }
                 }
                 strClass.DelLastComma();
             }
             return strClass.Value;
         }
-        /// <summary>
-        /// ◊÷∂Œµƒ select ¡–±Ì£¨∫Õ∑Ω∑®¥´µ›µƒ≤Œ ˝÷µ
-        /// </summary>
+
         public static string GetFieldstrlist(List<ColumnInfo> keys, bool IdentityisPrior)
-        {           
-            StringPlus strFields = new StringPlus();            
-            ColumnInfo field = Maticsoft.CodeHelper.CodeCommon.GetIdentityKey(keys);
-            if ((IdentityisPrior) && (field != null)) //”–±Í ∂◊÷∂Œ
+        {
+            if (keys == null)
             {
+                return string.Empty;
+            }
+
+            StringPlus strFields = new StringPlus();
+
+            if (IdentityisPrior && GetIdentityKey(keys) != null)
+            {
+                ColumnInfo field = GetIdentityKey(keys);
                 strFields.Append(field.ColumnName);
             }
             else
             {
                 foreach (ColumnInfo key in keys)
                 {
-                    if (key.IsPrimaryKey || !key.IsIdentity) //if (key.IsPK)
+                    if (key.IsPrimaryKey || !key.IsIdentity)
                     {
                         strFields.Append(key.ColumnName + ",");
                     }
                 }
                 strFields.DelLastComma();
-            }            
-            
-            return strFields.Value;            
+            }
+
+            return strFields.Value;
         }
-        /// <summary>
-        /// ◊÷∂Œµƒ select ¡–±Ì
-        /// </summary>
+
         public static string GetFieldstrlistAdd(List<ColumnInfo> keys, bool IdentityisPrior)
         {
-            StringPlus fields = new StringPlus();
-            ColumnInfo field = Maticsoft.CodeHelper.CodeCommon.GetIdentityKey(keys);
-            if ((IdentityisPrior) && (field != null)) //”–±Í ∂◊÷∂Œ
+            if (keys == null)
             {
+                return string.Empty;
+            }
+
+            StringPlus fields = new StringPlus();
+
+            if (IdentityisPrior && GetIdentityKey(keys) != null)
+            {
+                ColumnInfo field = GetIdentityKey(keys);
                 fields.Append(field.ColumnName);
             }
             else
             {
                 foreach (ColumnInfo key in keys)
                 {
-                    if (key.IsPrimaryKey || !key.IsIdentity) //if (key.IsPK)
+                    if (key.IsPrimaryKey || !key.IsIdentity)
                     {
                         fields.Append(key.ColumnName + "+");
                     }
                 }
                 fields.DelLastChar("+");
-            }           
+            }
             return fields.Value;
-
         }
-        /// <summary>
-        /// µ√µΩWhereÃıº˛”Ôæ‰ - SQL∑Ω Ω (¿˝»Á£∫”√”⁄Exists  Delete  GetModel µƒwhere)
-        /// </summary>
+
         public static string GetWhereExpression(List<ColumnInfo> keys, bool IdentityisPrior)
         {
-            StringPlus strclass = new StringPlus();
-            ColumnInfo field = Maticsoft.CodeHelper.CodeCommon.GetIdentityKey(keys);
-            if ((IdentityisPrior) && (field != null)) //”–±Í ∂◊÷∂Œ
+            if (keys == null)
             {
-                if (CodeCommon.IsAddMark(field.TypeName))
+                return string.Empty;
+            }
+
+            StringPlus strclass = new StringPlus();
+
+            if (IdentityisPrior && GetIdentityKey(keys) != null)
+            {
+                ColumnInfo field = GetIdentityKey(keys);
+                if (IsAddMark(field.TypeName))
                 {
                     strclass.Append(field.ColumnName + "='\"+" + field.ColumnName + "+\"'");
                 }
@@ -1088,9 +741,9 @@ namespace Maticsoft.CodeHelper
             {
                 foreach (ColumnInfo key in keys)
                 {
-                    if (key.IsPrimaryKey||!key.IsIdentity) //if (key.IsPK)
+                    if (key.IsPrimaryKey || !key.IsIdentity)
                     {
-                        if (CodeCommon.IsAddMark(key.TypeName))
+                        if (IsAddMark(key.TypeName))
                         {
                             strclass.Append(key.ColumnName + "='\"+" + key.ColumnName + "+\"' and ");
                         }
@@ -1101,20 +754,23 @@ namespace Maticsoft.CodeHelper
                     }
                 }
                 strclass.DelLastChar("and");
-            }            
+            }
             return strclass.Value;
         }
 
-        /// <summary>
-        /// µ√µΩWhereÃıº˛”Ôæ‰ - SQL∑Ω Ω (¿˝»Á£∫”√”⁄Exists  Delete  GetModel µƒwhere)
-        /// </summary>
         public static string GetModelWhereExpression(List<ColumnInfo> keys, bool IdentityisPrior)
         {
-            StringPlus strclass = new StringPlus();
-            ColumnInfo field = Maticsoft.CodeHelper.CodeCommon.GetIdentityKey(keys);
-            if ((IdentityisPrior) && (field != null)) //”–±Í ∂◊÷∂Œ
+            if (keys == null)
             {
-                if (CodeCommon.IsAddMark(field.TypeName))
+                return string.Empty;
+            }
+
+            StringPlus strclass = new StringPlus();
+
+            if (IdentityisPrior && GetIdentityKey(keys) != null)
+            {
+                ColumnInfo field = GetIdentityKey(keys);
+                if (IsAddMark(field.TypeName))
                 {
                     strclass.Append(field.ColumnName + "='\"+ model." + field.ColumnName + "+\"'");
                 }
@@ -1127,9 +783,9 @@ namespace Maticsoft.CodeHelper
             {
                 foreach (ColumnInfo key in keys)
                 {
-                    if (key.IsPrimaryKey || !key.IsIdentity) //if (key.IsPK)
+                    if (key.IsPrimaryKey || !key.IsIdentity)
                     {
-                        if (CodeCommon.IsAddMark(key.TypeName))
+                        if (IsAddMark(key.TypeName))
                         {
                             strclass.Append(key.ColumnName + "='\"+ model." + key.ColumnName + "+\"' and ");
                         }
@@ -1140,185 +796,77 @@ namespace Maticsoft.CodeHelper
                     }
                 }
                 strclass.DelLastChar("and");
-            }            
+            }
             return strclass.Value;
-        }           
-
-        #endregion
-
-
-        #region  Ωÿ»°±Ìµƒ√Ë ˆ∫Õ◊÷∂Œ√Ë ˆ–≈œ¢
-        /// <summary>
-        /// Ωÿ»°±Ìµƒ√Ë ˆ∫Õ◊÷∂Œ√Ë ˆ–≈œ¢
-        /// </summary>        
-        /// <param name="descText">“™Ωÿ»°¥¶¿ÌµƒŒƒ◊÷–≈œ¢</param>
-        /// <param name="cutLen">»Áπ˚Œﬁ∑÷∏Ù∑˚ ±£¨πÃ∂®Ωÿ»°≥§∂»</param>
-        /// <param name="ReplaceText">»Áπ˚descTextŒ™ø’ ±µƒÃÊ¥˙Œƒ◊÷</param>
-        /// <returns>∑µªÿΩÿ»°¥¶¿Ì∫ÛµƒŒƒ◊÷</returns>
-        public static string CutDescText( string descText,int cutLen,string ReplaceText)
-        {
-            string newDeText = "";
-            if (descText.Trim().Length > 0)
-            {
-                int n = 0;
-                int n1 = descText.IndexOf(";");
-                int n2 = descText.IndexOf("£¨");
-                int n3 = descText.IndexOf(",");
-
-                n = Math.Min(n1, n2);
-                if (n < 0)
-                {
-                    n = Math.Max(n1, n2);
-                }
-                n = Math.Min(n, n3);
-                if (n < 0)
-                {
-                    n = Math.Max(n1, n2);
-                }
-
-                if (n > 0)
-                {
-                    newDeText = descText.Trim().Substring(0, n);
-                }
-                else
-                {
-                    if (descText.Trim().Length > cutLen)
-                    {
-                        newDeText = descText.Trim().Substring(0, cutLen);
-                    }
-                    else
-                    {
-                        newDeText = descText.Trim();
-                    }
-                }
-            }
-            else
-            {
-                newDeText = ReplaceText;
-            }
-            return newDeText;
         }
+
         #endregion
 
+        #region  Êà™ÂèñË°®ÁöÑÊèèËø∞ÂíåÂ≠óÊÆµÊèèËø∞‰ø°ÊÅØ
 
-        #region ◊÷∂Œ≈≈–Ú
-        /// <summary>
-        /// ∏˘æ›◊÷∑˚¥Æ◊™int≈≈–Ú
-        /// </summary>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <returns>0¥˙±Ìœ‡µ»£¨-1¥˙±Ìy¥Û”⁄x£¨1¥˙±Ìx¥Û”⁄y</returns>
+        public static string CutDescText(string descText, int cutLen, string ReplaceText)
+        {
+            if (string.IsNullOrWhiteSpace(descText))
+            {
+                return ReplaceText;
+            }
+
+            string trimmed = descText.Trim();
+            int firstSep = trimmed.IndexOfAny(descSeparators);
+
+            if (firstSep > 0)
+            {
+                return trimmed.Substring(0, firstSep);
+            }
+
+            if (trimmed.Length > cutLen)
+            {
+                return trimmed.Substring(0, cutLen);
+            }
+
+            return trimmed;
+        }
+
+        #endregion
+
+        #region Â≠óÊÆµÊéíÂ∫è
+
         public static int CompareByintOrder(ColumnInfo x, ColumnInfo y)
         {
             if (x == null)
             {
-                if (y == null)
-                {
-                    // If x is null and y is null, they're equal. 
-                    return 0;
-                }
-                else
-                {
-                    // If x is null and y is not null, y is greater. 
-                    return -1;
-                }
+                return y == null ? 0 : -1;
             }
-            else
+            if (y == null)
             {
-                if (y == null)  // ...and y is null, x is greater.
-                {
-                    return 1;
-                }
-                else
-                {
-                    // ...and y is not null, compare the lengths of the two strings.
-                    //int retval = x.Colorder.CompareTo(y.Colorder);
-                    //return retval;
-                    int n = 0;
-                    int m = 0;
-                    try
-                    {
-                        n = Convert.ToInt32(x.ColumnOrder);
-                    }
-                    catch
-                    {
-                        return -1;
-                    }
-                    try
-                    {
-                        m = Convert.ToInt32(y.ColumnOrder);
-                    }
-                    catch
-                    {
-                        return 1;
-                    }
-
-                    if (n < m)
-                    {
-                        return -1;
-                    }
-                    else
-                        if (x == y)
-                        {
-                            return 0;
-                        }
-                        else
-                        {
-                            return 1;
-                        }
-
-                }
+                return 1;
             }
+
+            int n, m;
+            if (!int.TryParse(x.ColumnOrder, out n))
+            {
+                return -1;
+            }
+            if (!int.TryParse(y.ColumnOrder, out m))
+            {
+                return 1;
+            }
+
+            return n.CompareTo(m);
         }
 
-        /// <summary>
-        /// ∏˘æ›◊÷∑˚¥Æ≈≈–Ú
-        /// </summary>
-        /// <param name="x"></param>
-        /// <param name="y"></param>
-        /// <returns>0¥˙±Ìœ‡µ»£¨-1¥˙±Ìy¥Û”⁄x£¨1¥˙±Ìx¥Û”⁄y</returns>
         public static int CompareByOrder(ColumnInfo x, ColumnInfo y)
         {
             if (x == null)
             {
-                if (y == null)
-                {
-                    // If x is null and y is null, they're equal. 
-                    return 0;
-                }
-                else
-                {
-                    // If x is null and y is not null, y is greater. 
-                    return -1;
-                }
+                return y == null ? 0 : -1;
             }
-            else
+            if (y == null)
             {
-                if (y == null)  // ...and y is null, x is greater.
-                {
-                    return 1;
-                }
-                else
-                {
-                    // ...and y is not null, compare the lengths of the two strings.     
-
-                    int retval = x.ColumnOrder.CompareTo(y.ColumnOrder);
-                    return retval;
-
-                    //if (retval != 0)
-                    //{
-                    //    // If the strings are not of equal length,
-                    //    // the longer string is greater.
-                    //    return retval;
-                    //}
-                    //else
-                    //{
-                    //    // If the strings are of equal length,
-                    //    // sort them with ordinary string comparison.
-                    //    return x.CompareTo(y);
-                    //}
-                }
+                return 1;
             }
+
+            return string.Compare(x.ColumnOrder, y.ColumnOrder, StringComparison.Ordinal);
         }
 
         #endregion

@@ -1,116 +1,102 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
-using System.Runtime.Remoting.Messaging;
 
 namespace Maticsoft.Utility
 {
-    /// <summary>
-    /// Êı¾İ»º´æ±£´æĞÅÏ¢Òì²½´¦ÀíÎ¯ÍĞ
-    /// </summary>
-    delegate void EventSaveCache(object key, object value);
-    /// <summary>
-    /// ¶ÔÏó»º´æÀà
-    /// </summary>
     public class Cache
-    {        
-        // ÓÃÓÚ»º´æÊı¾İµÄHashtable       
-        protected System.Collections.Hashtable _Cache = new System.Collections.Hashtable();
-        protected Object _LockObj = new object();              
+    {
+        protected readonly Dictionary<object, object> _cache = new Dictionary<object, object>();
+        protected readonly object _lockObj = new object();
+
         public int Count
         {
             get
-            {return _Cache.Count;}
+            {
+                lock (_lockObj)
+                {
+                    return _cache.Count;
+                }
+            }
         }
 
-        /// <summary>
-        /// ¹¹Ôì»º´æ¶ÔÏó
-        /// </summary>
         public Cache()
         {
         }
 
-        #region »ñÈ¡Ö¸¶¨¼üÖµµÄ¶ÔÏóGetObject()
+        #region è·å–æŒ‡å®šé”®å€¼çš„å¯¹è±¡
 
-        /// <summary>
-        /// »ñÈ¡Ö¸¶¨¼üÖµµÄ¶ÔÏó
-        /// </summary>
-        /// <param name="key">¼üÖµ</param>
-        /// <returns>object</returns>
         public virtual object GetObject(object key)
         {
-            if (_Cache.ContainsKey(key))
+            if (key == null)
             {
-                return _Cache[key];
+                return null;
             }
-            return null;
+
+            lock (_lockObj)
+            {
+                object value;
+                if (_cache.TryGetValue(key, out value))
+                {
+                    return value;
+                }
+                return null;
+            }
         }
 
         #endregion
 
-        #region °Ñ¶ÔÏó°´Ö¸¶¨µÄ¼üÖµ±£´æµ½»º´æÖĞSaveCaech()
-        /// <summary>
-        /// °Ñ¶ÔÏó°´Ö¸¶¨µÄ¼üÖµ±£´æµ½»º´æÖĞ
-        /// </summary>
-        /// <param name="key">¼üÖµ</param>
-        /// <param name="value">±£´æµÄ¶ÔÏó</param>
+        #region æŠŠå¯¹è±¡æŒ‰æŒ‡å®šçš„é”®å€¼ä¿å­˜åˆ°ç¼“å­˜ä¸­
+
         public void SaveCache(object key, object value)
         {
-            EventSaveCache save = new EventSaveCache(SetCache);
-            IAsyncResult ar = save.BeginInvoke(key, value, new System.AsyncCallback(Results), null);
+            if (key == null)
+            {
+                return;
+            }
+
+            lock (_lockObj)
+            {
+                if (!_cache.ContainsKey(key))
+                {
+                    _cache.Add(key, value);
+                }
+            }
         }
 
-        /// <summary>
-        /// °Ñ¶ÔÏó°´Ö¸¶¨µÄ¼üÖµ±£´æµ½»º´æÖĞ
-        /// </summary>
-        /// <param name="key">¼üÖµ</param>
-        /// <param name="value">±£´æµÄ¶ÔÏó</param>
         protected virtual void SetCache(object key, object value)
         {
-            lock (_LockObj)
-            {
-                if (!_Cache.ContainsKey(key))
-                    _Cache.Add(key, value);
-            }
+            SaveCache(key, value);
         }
 
-        private void Results(IAsyncResult ar)
-        {
-            EventSaveCache fd = (EventSaveCache)((AsyncResult)ar).AsyncDelegate;
-            fd.EndInvoke(ar);
-        }
         #endregion
 
-        #region ÔÚ»º´æÖĞÉ¾³ıÖ¸¶¨¼üÖµµÄ¶ÔÏóDelObject()
-        /// <summary>
-        /// ÔÚ»º´æÖĞÉ¾³ıÖ¸¶¨¼üÖµµÄ¶ÔÏó
-        /// </summary>
-        /// <param name="key">¼üÖµ</param>
+        #region åœ¨ç¼“å­˜ä¸­åˆ é™¤æŒ‡å®šé”®å€¼çš„å¯¹è±¡
+
         public virtual void DelObject(object key)
         {
-            lock (_Cache.SyncRoot)
+            if (key == null)
             {
-                _Cache.Remove(key);
+                return;
+            }
+
+            lock (_lockObj)
+            {
+                _cache.Remove(key);
             }
         }
+
         #endregion
 
-        #region Çå³ı»º´æÖĞËùÓĞ¶ÔÏóClear()
-        /// <summary>
-        /// Çå³ı»º´æÖĞËùÓĞ¶ÔÏó
-        /// </summary>
+        #region æ¸…é™¤ç¼“å­˜ä¸­æ‰€æœ‰å¯¹è±¡
+
         public virtual void Clear()
         {
-            lock (_Cache.SyncRoot)
+            lock (_lockObj)
             {
-                _Cache.Clear();
+                _cache.Clear();
             }
         }
+
         #endregion
-
-
     }
-
-
-
 }

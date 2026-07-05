@@ -1,83 +1,75 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Maticsoft.CodeHelper
 {
-    /// <summary>
-    /// 命名规则处理
-    /// </summary>
     public class NameRule
-    {      
-
-        #region 
-
-        /// <summary>
-        /// 组合得到Model类名
-        /// </summary>
-        /// <param name="TabName">表名</param>
-        /// <returns></returns>
-        public static string GetModelClass(string TabName, Maticsoft.CmConfig.DbSettings dbset)
+    {
+        public static string GetModelClass(string tabName, Maticsoft.CmConfig.DbSettings dbset)
         {
-            return dbset.ModelPrefix + TabNameRuled(TabName, dbset) + dbset.ModelSuffix;
-        }
-        /// <summary>
-        /// 组合得到BLL类名
-        /// </summary>
-        /// <param name="TabName"></param>
-        /// <returns></returns>
-        public static string GetBLLClass(string TabName, Maticsoft.CmConfig.DbSettings dbset)
-        {
-            return dbset.BLLPrefix + TabNameRuled(TabName, dbset) + dbset.BLLSuffix;
+            if (dbset == null)
+            {
+                return tabName;
+            }
+            return dbset.ModelPrefix + TabNameRuled(tabName, dbset) + dbset.ModelSuffix;
         }
 
-        /// <summary>
-        /// 组合得到DAL类名
-        /// </summary>
-        /// <param name="TabName"></param>
-        /// <returns></returns>
-        public static string GetDALClass(string TabName, Maticsoft.CmConfig.DbSettings dbset)
+        public static string GetBLLClass(string tabName, Maticsoft.CmConfig.DbSettings dbset)
         {
-            return dbset.DALPrefix + TabNameRuled(TabName, dbset) + dbset.DALSuffix;
+            if (dbset == null)
+            {
+                return tabName;
+            }
+            return dbset.BLLPrefix + TabNameRuled(tabName, dbset) + dbset.BLLSuffix;
         }
 
-        /// <summary>
-        /// 表名处理规则
-        /// </summary>
-        /// <param name="TabName"></param>
-        /// <param name="dbset"></param>
-        /// <returns></returns>
-        private static string TabNameRuled(string TabName, Maticsoft.CmConfig.DbSettings dbset)
+        public static string GetDALClass(string tabName, Maticsoft.CmConfig.DbSettings dbset)
         {
-            string newTabName = TabName;
-            if (dbset.ReplacedOldStr.Length > 0)
+            if (dbset == null)
+            {
+                return tabName;
+            }
+            return dbset.DALPrefix + TabNameRuled(tabName, dbset) + dbset.DALSuffix;
+        }
+
+        private static string TabNameRuled(string tabName, Maticsoft.CmConfig.DbSettings dbset)
+        {
+            if (string.IsNullOrEmpty(tabName))
+            {
+                return tabName;
+            }
+
+            string newTabName = tabName;
+
+            if (!string.IsNullOrEmpty(dbset.ReplacedOldStr))
             {
                 newTabName = newTabName.Replace(dbset.ReplacedOldStr, dbset.ReplacedNewStr);
             }
-            switch (dbset.TabNameRule.ToLower())
+
+            if (string.IsNullOrEmpty(dbset.TabNameRule))
+            {
+                return newTabName;
+            }
+
+            switch (dbset.TabNameRule.ToLowerInvariant())
             {
                 case "lower":
-                    newTabName = newTabName.ToLower();
-                    break;
+                    return newTabName.ToLowerInvariant();
                 case "upper":
-                    newTabName = newTabName.ToUpper();
-                    break;
+                    return newTabName.ToUpperInvariant();
                 case "firstupper":
+                    if (newTabName.Length == 0)
                     {
-                        string strfir = newTabName.Substring(0, 1).ToUpper();
-                        newTabName = strfir + newTabName.Substring(1);
+                        return newTabName;
                     }
-                    break;
+                    if (newTabName.Length == 1)
+                    {
+                        return newTabName.ToUpperInvariant();
+                    }
+                    return char.ToUpperInvariant(newTabName[0]) + newTabName.Substring(1);
                 case "same":
-                    break;
                 default:
-                    break;
+                    return newTabName;
             }
-            return newTabName;
         }
-        #endregion
-        
-
-        
     }
 }

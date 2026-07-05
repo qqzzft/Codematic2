@@ -1,119 +1,118 @@
 using System;
 using System.IO;
-using System.Web;
-using System.Text;
 using System.Xml.Serialization;
-using System.Xml;
+
 namespace Maticsoft.CmConfig
 {
-	//项目发布配置
+    public class ProSettings
+    {
+        private string _mode = "";
+        private string _fileext = "";
+        private string _fileextdel = "";
+        private string _sourceDirectory;
+        private string _targetDirectory;
 
-	#region 配置对象模型类 ProSettings
+        [XmlElement]
+        public string Mode
+        {
+            set { _mode = value; }
+            get { return _mode; }
+        }
 
-	/// <summary>
-	/// 项目发布配置
-	/// </summary>
-	public class ProSettings
-	{		
-		private string _mode="";
-		private string _fileext="";
-		private string _fileextdel="";
-		private string _sourceDirectory;
-		private string _targetDirectory;
-				
+        [XmlElement]
+        public string FileExt
+        {
+            set { _fileext = value; }
+            get { return _fileext; }
+        }
 
-		/// <summary>
-		/// 发布方式
-		/// </summary>
-		[XmlElement]
-		public string Mode
-		{
-			set{ _mode=value; }
-			get{ return _mode; }
-		}
-		/// <summary>
-		/// 筛选法
-		/// </summary>
-		[XmlElement]
-		public string FileExt
-		{
-			set{ _fileext=value; }
-			get{ return _fileext; }
-		}
-		/// <summary>
-		/// 过滤法
-		/// </summary>
-		[XmlElement]
-		public string FileExtDel
-		{
-			set{ _fileextdel=value; }
-			get{ return _fileextdel; }
-		}
-		/// <summary>
-		/// 上次的源路径
-		/// </summary>
-		[XmlElement]
-		public string SourceDirectory
-		{
-			set{ _sourceDirectory=value; }
-			get{ return _sourceDirectory; }
-		}
-		/// <summary>
-		/// 上次的目标路径
-		/// </summary>
-		[XmlElement]
-		public string TargetDirectory
-		{
-			set{ _targetDirectory=value; }
-			get{ return _targetDirectory; }
-		}
+        [XmlElement]
+        public string FileExtDel
+        {
+            set { _fileextdel = value; }
+            get { return _fileextdel; }
+        }
 
-	}
-	#endregion 
+        [XmlElement]
+        public string SourceDirectory
+        {
+            set { _sourceDirectory = value; }
+            get { return _sourceDirectory; }
+        }
 
+        [XmlElement]
+        public string TargetDirectory
+        {
+            set { _targetDirectory = value; }
+            get { return _targetDirectory; }
+        }
+    }
 
-	#region  配置的操作类 ProConfig
-	/// <summary>
-	/// 配置的操作类ModuleConfig。
-	/// </summary>
-	public class ProConfig
-	{
+    public class ProConfig
+    {
+        private static ProSettings _cachedSettings;
+        private static readonly object _lockObj = new object();
+        private const string ConfigFileName = "ProConfig.config";
 
-		public static ProSettings GetSettings()
-		{			
-			ProSettings data = null;
-			XmlSerializer serializer = new XmlSerializer(typeof(ProSettings));
-			try
-			{
-				string fileName = "ProConfig.config";				
-				FileStream fs = new FileStream(fileName, FileMode.Open);					
-				data = (ProSettings)serializer.Deserialize(fs);
-				fs.Close();				
-			}
-			catch
-			{	
-				data = new ProSettings();
-			}
-		
-			
-			return data;
-		}
+        public static ProSettings GetSettings()
+        {
+            if (_cachedSettings != null)
+            {
+                return _cachedSettings;
+            }
 
+            lock (_lockObj)
+            {
+                if (_cachedSettings != null)
+                {
+                    return _cachedSettings;
+                }
 
-		public static void SaveSettings(ProSettings data)
-		{
-			string fileName = "ProConfig.config";
-			XmlSerializer serializer = new XmlSerializer (typeof(ProSettings));
-        
-			// serialize the object
-			FileStream fs = new FileStream(fileName, FileMode.Create);
-			serializer.Serialize(fs, data);
-			fs.Close();
-		}
+                ProSettings data = null;
+                XmlSerializer serializer = new XmlSerializer(typeof(ProSettings));
+                try
+                {
+                    using (FileStream fs = new FileStream(ConfigFileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                    {
+                        data = (ProSettings)serializer.Deserialize(fs);
+                    }
+                }
+                catch
+                {
+                    data = new ProSettings();
+                }
 
-		}
-	
-	#endregion
+                _cachedSettings = data;
+                return data;
+            }
+        }
 
+        public static void SaveSettings(ProSettings data)
+        {
+            if (data == null)
+            {
+                return;
+            }
 
+            lock (_lockObj)
+            {
+                XmlSerializer serializer = new XmlSerializer(typeof(ProSettings));
+
+                using (FileStream fs = new FileStream(ConfigFileName, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    serializer.Serialize(fs, data);
+                }
+
+                _cachedSettings = data;
+            }
+        }
+
+        public static void RefreshCache()
+        {
+            lock (_lockObj)
+            {
+                _cachedSettings = null;
+            }
+        }
+    }
 }
